@@ -1,10 +1,8 @@
-# AI Lead Hunter — Revenue Acquisition OS (experimental)
+# AI Lead Hunter — Experimental Prospect Research & Sales Enablement
 
-A local-first lead machine that discovers real Bangladesh businesses, verifies them live,
-audits their pain, scores them, builds interactive demos and ROI calculators, and
-generates personalized outreach drafts — all auditable, all local, nothing sent automatically.
+An experimental, local-first Python prototype for organizing prospect research, checking public websites, applying heuristic qualification, generating scripted demo previews and assumption-based ROI scenarios, and preparing human-reviewed outreach drafts. It is a workbench—not yet a reliable autonomous live lead-discovery or production sales system.
 
-> **Review flag:** This README and the public GitHub Pages dashboard list real prospect names (e.g. A.K. Developments Ltd., Kazi Law Chamber, Gold's Gym Bangladesh, Wedding Diary Bangladesh, Best Interior Design, Ngital Digital Marketing) and operational outreach records (O- IDs, draft statuses). This is described as **experimental lead tooling**, not production agent engineering. Confirm which names and outreach details you want to remain public before relying on this README.
+> **Privacy warning — do not share the live dashboard yet:** the current static Pages exporter reads operational lead, evidence, activity, and outreach records and embeds them in a public snapshot. This can expose real prospect and contact information. The public export must be replaced with an allowlisted synthetic-only dataset and scanned before the dashboard is promoted. Do not add private prospect data, personal contact details, or outreach content to public artifacts.
 
 ## What it does
 
@@ -44,19 +42,13 @@ python engine.py lost O-0001           # mark deal lost
 
 ### Dashboard
 
-**Public (read-only):** https://fahadibrahim93.github.io/ai-lead-hunter/
-Auto-deployed on every push to main via GitHub Pages. Shows all leads,
-scores, outreach drafts, and activity — no server needed.
-
-**Local (full control):**
+**Local dashboard (operational):**
 ```bash
 python dashboard.py          # opens http://localhost:8765
 # Or double-click START-DASHBOARD.bat (Windows)
 ```
 
-The local dashboard has action buttons (Re-Audit, Demo, Calculator,
-Outreach) that the public view does not. Use the local version when
-running the pipeline; share the public URL for demos/portfolio.
+**Public Pages status:** the current Pages exporter publishes a snapshot derived from operational data. Treat the deployed dashboard as unsafe to share until P0 privacy work is complete. The roadmap requires synthetic-only public fixtures, an export allowlist, and a failing privacy scan before deployment. Do not use the public dashboard as a portfolio demo in its current state.
 
 ## Architecture
 
@@ -88,7 +80,7 @@ templates/
 engine.py            CLI orchestrator (discover, research, ingest, verify, audit, score,
                      demo, demo-live, calculator-live, outreach, sent, reply, won, lost, validate, status, leads)
 dashboard.py         zero-dependency local web server (port 8765)
-ui.html              dashboard UI (XSS-safe via esc())
+ui.html              dashboard UI (output-context security review required)
 START-DASHBOARD.bat  Windows double-click launcher
 .github/workflows/ci.yml  GitHub Actions CI (status + pytest on push/PR)
 tests/test_core.py   27 acceptance tests
@@ -97,17 +89,15 @@ tests/test_v2.py     v2 architecture tests (research inbox, dedup, verify, idemp
 
 ## Key features
 
-- **Research inbox** — `data/research/findings.json` is the queue; `ingest` deduplicates by name + domain and converts findings to leads
-- **Live verification** — `verify` does real HTTP GETs, confirms 200, extracts real phone/email from the page, saves verified_at
-- **Scoring** — composite 0-100 from pain signals, contact paths, evidence, operational gaps, scale, decision-maker access, fit
-- **Tier bands** — A (85-100 act today), B (70-84 worth building), C (50-69 monitor)
-- **Lifecycle** — DISCOVERED → AUDITED → QUALIFIED → OUTREACH_READY → CONTACTED → IN_CONVERSATION → WON/LOST
-- **Interactive demos** — standalone HTML, double-click to open, fully personalized (business name, services, pains, contacts), walks user through intake flow
-- **ROI calculators** — standalone HTML, sliders for enquiries/missed%/value/staff cost/hours, shows monthly loss + annual savings
-- **No automatic sending** — outreach drafts are `pending_approval`; you review, copy, paste, send yourself
-- **Append-only audit trail** — every action logs an A-NNNN activity record
-- **JSON Schema validation** — all 4 record types validated on every run
-- **GitHub Actions CI** — on push/PR to main: `python engine.py status` + `pytest -q`
+- **Research inbox** — `data/research/findings.json` accepts findings for ingest; current discovery includes seeded/manual inputs and is not yet a dependable live search integration
+- **Website verification** — `verify` performs HTTP checks and extracts page details; outbound URL security needs hardening before untrusted URLs are safe
+- **Heuristic scoring** — a simple rules-based score uses pain-signal counts, offer/contact availability, and niche bonuses; it is not a calibrated conversion predictor
+- **Lifecycle** — records track stages from discovery and audit through outreach and won/lost outcomes
+- **Scripted demos** — standalone HTML walkthrough previews, not live AI agents
+- **ROI scenarios** — assumption-driven calculators; current formulas need conservative conversion, margin, recovery, and cost modelling
+- **Human approval** — outreach drafts are prepared for review; no automatic sending
+- **Structured records** — JSON files and schemas provide a useful prototype data model; stronger transactional integrity and schema validation are roadmap items
+- **CI** — GitHub Actions runs basic status/tests; security, privacy, and end-to-end quality gates remain to be added
 
 ## Adding a lead
 
@@ -120,55 +110,11 @@ tests/test_v2.py     v2 architecture tests (research inbox, dedup, verify, idemp
 7. `python engine.py calculator-live <lead_id>` (build ROI calculator)
 8. `python engine.py outreach <lead_id>` (draft personalized outreach)
 
-## Current state
+## Current state and evidence
 
-Snapshot aligned with the live public dashboard
-(`data-snapshot.json` / `python scripts/export_static.py` on `main`) as of 2026-09-12:
+The README previously recorded a repository snapshot dated 2026-09-12: 31 lead records, 413 evidence records, 31 generated demo artifacts, and 41 tests reported as passing. These are historical repository counts—not live discovery results, independently verified research quality, customer outcomes, or revenue metrics. Other documentation contains inconsistent test counts; rerun `pytest -q` and reconcile the docs before publishing a current test claim.
 
-| Metric | Count |
-|---|---|
-| Total leads | 31 (28 clients + 3 internal ventures) |
-| Verified live | 25 |
-| Qualified | 27 (lifecycle `QUALIFIED`; +1 `IN_CONVERSATION` = LH-0001) |
-| Tier A (sales view, external clients) | 27 |
-| Tier B (sales view) | 1 |
-| Tier C (sales view) | 0 |
-| A+ business profiles | 28 (all external clients) |
-| Evidence | 413 |
-| Activity log | 2153 |
-| Outreach drafts | 56 (31 pending_approval, 0 `sent`, 25 superseded) |
-| Interactive demos | 31 |
-| ROI calculators | 31 |
-| Tests | 41/41 passing |
-| Schema validation | clean |
-
-> **Note on `0 sent` vs O-0001 / LH-0001:** the stats counter only counts
-> outreach records with `status == "sent"`. `O-0001` was historically sent
-> (has `sent_at` + a reply) and then **superseded** by `O-0032`, so it does
-> not appear in the `sent` count. LH-0001 is correctly `IN_CONVERSATION`.
-> Public Pages still shows `sent: 0` until a current draft is marked sent.
-
-> **Note on the Tier counts:** earlier sessions' headline `30 Tier A` included
-> 3 internal-venture leads (LH-0007/8/9 = MARJAHANS, SNAPTRAP, JG Mart). For
-> sales reporting, use external clients only: 27 Tier A + 1 Tier B.
-
-## Top leads to send first (highest revenue probability)
-
-These six have been hand-personalized. Copy from the dashboard or
-`data/outreach/O-####.json` and send yourself:
-
-1. **LH-0002 A.K. Developments Ltd.** — Luxury developer, multi-crore units,
-   Palm Jumeirah founder. `O-0033` (hand-personalized for Jolshiri NRB buyers).
-2. **LH-0011 Kazi Law Chamber** — 30-yr international law firm. `O-0012`
-   (hand-personalized for cross-border intake).
-3. **LH-0015 Gold's Gym Bangladesh** — Premium gym, Bashundhara Group backing.
-   `O-0014` (hand-personalized for BDT 99K-2.5L packages).
-4. **LH-0016 Wedding Diary Bangladesh** — 1500+ weddings, BDT 50K-2.5L.
-   `O-0015` (hand-personalized for date-inventory booking).
-5. **LH-0001 Best Interior Design** — Instagram-first, gulshan-3-brd walkthroughs.
-   `O-0032` (hand-personalized for DM-to-booking flow).
-6. **LH-0018 Ngital Digital Marketing** — 200+ brand agency. `O-0017`
-   (hand-personalized for AI-as-case-study positioning).
+The latest source-level review rates the project as a promising prototype, not production-ready. The main gaps are privacy-safe public deployment, real provider-backed discovery, source-grounded research, explainable scoring, defensible ROI calculations, outbound URL security, template safety, data integrity, and end-to-end testing.
 
 ## Documentation
 
@@ -177,20 +123,19 @@ These six have been hand-personalized. Copy from the dashboard or
 - [`docs/HOW_TO_ADD_A_LEAD.md`](docs/HOW_TO_ADD_A_LEAD.md) — manual for
   adding a new lead, including the A+ business profile template and the
   outreach personalization checklist.
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — decision log + postmortem on
-  what didn't work this session (path bug, cached scores, test hardcoding,
-  stale docs) and the principles we carry forward.
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — decision log and engineering lessons.
+- [`docs/ROADMAP_9_OF_10.md`](docs/ROADMAP_9_OF_10.md) — comprehensive P0–P9 plan, acceptance criteria, release gates, milestones, and evidence required before claiming a 9/10 standard.
 - [`HANDBACK.md`](HANDBACK.md) — end-of-session state snapshot.
 
 ## Repositories
 
-- Code: https://github.com/FahadIbrahim93/ai-lead-hunter
-- **Live dashboard:** https://fahadibrahim93.github.io/ai-lead-hunter/
-- Local dashboard: http://localhost:8765 (when server running)
+- Code and engineering roadmap: https://github.com/FahadIbrahim93/ai-lead-hunter
+- Local dashboard: http://localhost:8765 (when the server is running)
+- Portfolio case study: https://fahadibrahim93.github.io/case-study-ai-lead-hunter.html
 
 ## Rules
 
 - Nothing gets sent automatically — only drafts, you pull the trigger
 - No API keys or credentials in the codebase
-- All data is local JSON — auditable, git-versioned
+- Operational prospect data must remain private and must not be committed to public demo artifacts
 - Human approval gate: no external outreach leaves the system without a human-approved outreach record
